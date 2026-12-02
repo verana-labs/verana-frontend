@@ -103,7 +103,7 @@ function ModeFact({
         <Badge
           title={raw}
           className={cn(
-            'h-auto max-w-full rounded-full px-2 py-0.5 font-medium break-words whitespace-normal',
+            'block h-auto max-w-full truncate rounded-full px-2 py-0.5 font-medium whitespace-nowrap',
             getModePillClass(raw, suffix)
           )}
         >
@@ -182,7 +182,7 @@ export function SchemaHero({
         </div>
         <dl
           className={cn(
-            'border-t bg-muted/40 px-5 py-4 sm:px-6 md:grid md:grid-cols-4 md:gap-x-6 md:gap-y-4',
+            'border-t bg-muted/40 px-5 py-4 sm:px-6 md:grid md:grid-cols-2 md:gap-x-6 md:gap-y-4 xl:grid-cols-4',
             compact ? 'flex flex-wrap gap-x-4 gap-y-2 py-3 md:py-4' : 'grid grid-cols-1 gap-y-3'
           )}
         >
