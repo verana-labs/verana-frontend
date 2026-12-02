@@ -207,7 +207,7 @@ export default function AgentCard({
           />
         </div>
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
+          <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
               <h3 className="break-words text-base leading-snug font-semibold text-foreground" title={agent.did}>
                 {serviceName}
@@ -221,7 +221,7 @@ export default function AgentCard({
                 </span>
               ) : null}
             </div>
-            <TrustBadge state={enrichment?.trustStatus} size="lg" className="mt-0.5" />
+            <TrustBadge state={enrichment?.trustStatus} size="lg" className="mt-0.5 shrink-0" />
           </div>
           {enrichment?.serviceDescription ? (
             <p className="mt-1 line-clamp-2 break-words text-xs leading-relaxed text-muted-foreground">
