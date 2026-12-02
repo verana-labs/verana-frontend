@@ -98,7 +98,7 @@ export function SchemasCard({
                 <TableHead className="hidden @[720px]/card:table-cell">
                   {translate('dashboard.ecosystems.col.name')}
                 </TableHead>
-                <TableHead className="hidden @[860px]/card:table-cell">
+                <TableHead className="hidden @[1000px]/card:table-cell">
                   {translate('dashboard.schemas.col.onboarding')}
                 </TableHead>
                 <TableHead className="hidden text-right @[560px]/card:table-cell">
@@ -142,7 +142,7 @@ export function SchemasCard({
                           {ecosystemLabel(schema.ecosystem_id, byId)}
                         </Link>
                       </TableCell>
-                      <TableCell className="hidden @[860px]/card:table-cell">
+                      <TableCell className="hidden @[1000px]/card:table-cell">
                         <ToneTag tone={ONBOARDING_TONES[schema.issuer_onboarding_mode] ?? 'neutral'} dot>
                           {onboardingLabel(schema.issuer_onboarding_mode)}
                         </ToneTag>
