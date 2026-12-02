@@ -261,7 +261,7 @@ function PeriodStrip({
         <KpiStat
           key={item.key}
           size="sm"
-          className="px-3 sm:px-4 *:first:whitespace-normal"
+          className="px-2.5 sm:px-4 *:first:whitespace-normal"
           label={
             <span className="flex items-center gap-1.5">
               <Swatch color={item.color} />
