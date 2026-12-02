@@ -17,8 +17,9 @@ type SchemaCardProps = {
 function ModePill({ mode, suffix }: { mode: string; suffix: string }) {
   return (
     <span
+      title={getModeLabel(mode)}
       className={cn(
-        'inline-flex max-w-full items-center rounded-full px-2 py-0.5 text-xs font-medium',
+        'inline-block max-w-full truncate rounded-full px-2 py-0.5 align-middle text-xs font-medium whitespace-nowrap',
         getModePillClass(mode, suffix)
       )}
     >
@@ -40,16 +41,19 @@ export function SchemaCard({ credentialSchema: schema, joinHref }: SchemaCardPro
     {
       key: 'dataview.cs.fields.issuerOnboardingMode',
       value: <ModePill mode={schema.issuerOnboardingMode} suffix="_ISSUER" />,
+      pill: true,
     },
     {
       key: 'dataview.cs.fields.verifierOnboardingMode',
       value: <ModePill mode={schema.verifierOnboardingMode} suffix="_VERIFIER" />,
+      pill: true,
     },
     ...(schema.holderOnboardingMode
       ? [
           {
             key: 'dataview.cs.fields.holderOnboardingMode',
             value: <ModePill mode={schema.holderOnboardingMode} suffix="_HOLDER" />,
+            pill: true,
           },
         ]
       : []),
@@ -109,11 +113,11 @@ export function SchemaCard({ credentialSchema: schema, joinHref }: SchemaCardPro
         </div>
       </div>
 
-      <dl className="mt-3 grid grid-cols-1 gap-y-2 border-t pt-3 @sm/eco:grid-cols-2 @sm/eco:gap-x-4 @sm/eco:gap-y-3 @2xl/eco:grid-cols-5">
-        {facts.map(({ key, value }) => (
-          <div key={key} className="flex min-w-0 items-center justify-between gap-3 @sm/eco:block">
+      <dl className="mt-3 grid grid-cols-2 gap-x-4 gap-y-3 border-t pt-3 @3xl/eco:grid-cols-3 @6xl/eco:grid-cols-5">
+        {facts.map(({ key, value, pill }) => (
+          <div key={key} className={cn('min-w-0', pill && 'col-span-2 @sm/eco:col-span-1')}>
             <dt className="text-xs text-pretty text-muted-foreground">{t(key)}</dt>
-            <dd className="min-w-0 text-sm font-medium text-foreground tabular-nums @sm/eco:mt-1">{value}</dd>
+            <dd className="mt-1 min-w-0 text-sm font-medium text-foreground tabular-nums">{value}</dd>
           </div>
         ))}
       </dl>
