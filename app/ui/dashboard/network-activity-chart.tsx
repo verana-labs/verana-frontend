@@ -31,6 +31,7 @@ import { type ChartConfig, ChartContainer, ChartTooltip } from '@/ui/shadcn/char
 const ISSUED_COLOR = 'var(--chart-1)'
 const VERIFIED_COLOR = 'var(--chart-3)'
 const MAX_MARKERS = 6
+const MARKER_ROW_HEIGHT = 18
 
 function dayTicks(points: NetworkPoint[]): string[] {
   const seen = new Set<string>()
@@ -69,20 +70,31 @@ function isNetworkPoint(value: unknown): value is NetworkPoint {
   return typeof value === 'object' && value !== null && 'timestamp' in value && 'issuedDelta' in value
 }
 
-function joinMarkers(series: NetworkPoint[]): NetworkPoint[] {
-  return series
-    .filter((p) => p.participantsDelta > 0)
-    .sort((a, b) => b.participantsDelta - a.participantsDelta)
+type JoinMarker = { point: NetworkPoint; row: number }
+
+function joinMarkers(series: NetworkPoint[]): JoinMarker[] {
+  const minGap = Math.max(1, Math.ceil(series.length / 10))
+  const top = series
+    .map((point, index) => ({ point, index }))
+    .filter(({ point }) => point.participantsDelta > 0)
+    .sort((a, b) => b.point.participantsDelta - a.point.participantsDelta)
     .slice(0, MAX_MARKERS)
+    .sort((a, b) => a.index - b.index)
+  let previous: { index: number; row: number } | null = null
+  return top.map(({ point, index }) => {
+    const row = previous && index - previous.index < minGap && previous.row === 0 ? 1 : 0
+    previous = { index, row }
+    return { point, row }
+  })
 }
 
-function MarkerLabel({ viewBox, value }: { viewBox?: unknown; value: string }) {
+function MarkerLabel({ viewBox, value, row = 0 }: { viewBox?: unknown; value: string; row?: number }) {
   if (typeof viewBox !== 'object' || viewBox === null || !('x' in viewBox) || !('y' in viewBox)) return null
   const x = Number(viewBox.x)
   const y = Number(viewBox.y)
   const width = 10 + value.length * 6.5
   return (
-    <g transform={`translate(${x - width / 2}, ${y - 20})`}>
+    <g transform={`translate(${x - width / 2}, ${y - 20 - row * MARKER_ROW_HEIGHT})`}>
       <rect width={width} height={16} rx={8} className="fill-card stroke-border" />
       <text
         x={width / 2}
@@ -145,12 +157,18 @@ function ChartBody({
       </GhostEmpty>
     )
 
+  const markers = joinMarkers(series)
+  const markerRows = markers.some(({ row }) => row > 0) ? 2 : 1
   const issuedFill = `${baseId}-issued`
   const verifiedFill = `${baseId}-verified`
 
   return (
     <ChartContainer config={chartConfig} className="aspect-auto min-h-[240px] w-full flex-1">
-      <AreaChart data={series} accessibilityLayer margin={{ top: 24, right: 12, left: 0, bottom: 0 }}>
+      <AreaChart
+        data={series}
+        accessibilityLayer
+        margin={{ top: 6 + markerRows * MARKER_ROW_HEIGHT, right: 12, left: 0, bottom: 0 }}
+      >
         <defs>
           <AreaGradient id={issuedFill} color={ISSUED_COLOR} />
           <AreaGradient id={verifiedFill} color={VERIFIED_COLOR} />
@@ -173,12 +191,12 @@ function ChartBody({
           ticks={range === '7d' ? dayTicks(series) : undefined}
           tickFormatter={(value: string) => formatTick(value, range)}
         />
-        {joinMarkers(series).map((point) => (
+        {markers.map(({ point, row }) => (
           <ReferenceLine
             key={point.timestamp}
             x={point.timestamp}
             {...CHART_EVENT_LINE}
-            label={<MarkerLabel value={`+${formatCount(point.participantsDelta)}`} />}
+            label={<MarkerLabel value={`+${formatCount(point.participantsDelta)}`} row={row} />}
           />
         ))}
         <ChartTooltip
