@@ -83,7 +83,7 @@ export function atLeast(count: number, partial: boolean): string {
 
 export function Fact({ label, value, className }: { label: string; value: ReactNode; className?: string }) {
   return (
-    <div className={cn('min-w-0', className)}>
+    <div className={cn('flex min-w-0 flex-col justify-between', className)}>
       <p className="text-xs font-medium text-muted-foreground">{label}</p>
       <p className="mt-1 text-sm font-medium break-words text-foreground tabular-nums">{value}</p>
     </div>
