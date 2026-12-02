@@ -95,10 +95,16 @@ export function CorporationMembershipRow({
         <span className="min-w-0">
           <span className="flex items-center gap-1.5">
             {flag ? <span aria-hidden="true">{flag}</span> : null}
-            <span className="font-medium break-all text-foreground">{name ?? corporation.did}</span>
+            <span className="min-w-0 font-medium break-words text-foreground" title={corporation.did}>
+              {name ?? corporation.did}
+            </span>
             {isActing ? <CheckIcon aria-hidden="true" className="size-4 shrink-0 text-primary" /> : null}
           </span>
-          {name ? <span className="block text-xs break-all text-muted-foreground">{corporation.did}</span> : null}
+          {name ? (
+            <span className="block truncate text-xs text-muted-foreground" title={corporation.did}>
+              {corporation.did}
+            </span>
+          ) : null}
           <span className="mt-1 flex flex-wrap items-center gap-1">
             {operator ? (
               <span className="rounded-md border border-primary/25 bg-primary/10 px-1.5 py-px text-[10px] font-semibold tracking-wide text-primary uppercase">
