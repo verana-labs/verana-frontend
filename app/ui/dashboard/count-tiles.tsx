@@ -68,7 +68,7 @@ function Tile({ stat, name, description, Icon, value, display, format, href, cta
           href={href}
           className="mt-auto inline-flex max-w-full min-w-0 items-center gap-1.5 self-start rounded-sm pt-3 text-sm font-medium text-primary underline-offset-4 after:absolute after:inset-0 after:rounded-xl group-hover:underline focus-visible:outline-none focus-visible:after:ring-[3px] focus-visible:after:ring-ring/50"
         >
-          <span className="truncate">{cta}</span>
+          <span className="text-pretty @md/page:truncate">{cta}</span>
           <ArrowRightIcon
             aria-hidden="true"
             className="size-4 shrink-0 transition-transform duration-(--duration-slow) ease-emphasized group-hover:translate-x-0.5 motion-reduce:transition-none rtl:rotate-180"
