@@ -76,7 +76,7 @@ function HeaderBreadcrumb({ crumbs }: { crumbs: Crumb[] }) {
           const last = index === crumbs.length - 1
           return (
             <Fragment key={`${crumb.href ?? 'page'}-${crumb.label}`}>
-              <BreadcrumbItem className={cn('min-w-0', last ? '' : 'hidden md:inline-flex')}>
+              <BreadcrumbItem className={cn('min-w-0', last ? '' : 'hidden lg:inline-flex')}>
                 {last || !crumb.href ? (
                   <BreadcrumbPage className="truncate font-medium">{crumb.label}</BreadcrumbPage>
                 ) : (
@@ -85,7 +85,7 @@ function HeaderBreadcrumb({ crumbs }: { crumbs: Crumb[] }) {
                   </BreadcrumbLink>
                 )}
               </BreadcrumbItem>
-              {last ? null : <BreadcrumbSeparator className="hidden md:block" />}
+              {last ? null : <BreadcrumbSeparator className="hidden lg:block" />}
             </Fragment>
           )
         })}
