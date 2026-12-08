@@ -36,6 +36,7 @@ import { FeeDistributionPreview } from '@/ui/common/fee-distribution'
 import { ShowMoreButton } from '@/ui/common/keyset-pagination'
 import LogoImage from '@/ui/common/logo-image'
 import ParticipantAttribute from '@/ui/common/participant-attribute'
+import { ParticipantFlowRetry } from '@/ui/common/participant-flow-retry'
 import ParticipantTimeline from '@/ui/common/participant-timeline'
 import type { TreeNode } from '@/ui/common/participant-tree-types'
 import { feeBlockedReasonFor, PricingNotice } from '@/ui/common/pricing-notice'
@@ -613,6 +614,14 @@ export default function ParticipantCard({
             <PricingNotice schema={credentialSchema ?? null} className="mt-4" />
           ) : null}
           <Actions>{renderActions(participantOnboardingActions)}</Actions>
+          <ParticipantFlowRetry
+            participant={participant}
+            enabled={selectedNode.isValidator}
+            viewerCorporationId={viewerCorporationId}
+            onFlowResolved={() =>
+              void refreshParticipantSources(currentParticipant.id, refetch, onRefreshList, refetchHistory)
+            }
+          />
         </Section>
       ) : null}
 
