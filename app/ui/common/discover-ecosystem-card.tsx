@@ -95,7 +95,7 @@ export function DiscoverEcosystemCard({
         className="-z-10 text-primary/20 [mask-image:radial-gradient(260px_circle_at_top_right,white,transparent)]"
       />
       <div className={cn('flex flex-col gap-5 p-4 sm:p-6', archived && 'archived-bg')}>
-        <header className="flex flex-col gap-4 @2xl/eco:flex-row @2xl/eco:items-start @2xl/eco:justify-between">
+        <header className="flex flex-col gap-4 @3xl/eco:flex-row @3xl/eco:items-start @3xl/eco:justify-between">
           <div className="flex min-w-0 items-start gap-4">
             <LogoImage
               src={identity?.serviceLogoUrl}
@@ -190,12 +190,12 @@ export function DiscoverEcosystemCard({
           </div>
         ) : null}
 
-        <dl className="grid grid-cols-2 gap-2 @md/eco:grid-cols-3 @2xl/eco:grid-cols-5">
+        <dl className="grid grid-cols-2 gap-2 @md/eco:grid-cols-3 @4xl/eco:grid-cols-5">
           {counters.map(({ key, value, empty }) => (
             <div
               key={key}
               className={cn(
-                'flex min-w-0 flex-col gap-1 rounded-lg px-3 py-2.5 ring-1 ring-inset last:col-span-2 @md/eco:last:col-span-1',
+                'flex min-w-0 flex-col justify-between gap-1 rounded-lg px-3 py-2.5 ring-1 ring-inset last:col-span-2 @md/eco:last:col-span-1',
                 empty ? 'bg-muted/40 ring-border/60' : 'bg-tint-accent ring-primary/10'
               )}
             >

@@ -104,7 +104,7 @@ function TabCount({ value, active }: { value: number | undefined; active: boolea
 
 function Property({ label, children, mono = false }: { label: string; children: ReactNode; mono?: boolean }) {
   return (
-    <div className="min-w-0">
+    <div className="flex min-w-0 flex-col justify-between">
       <dt className="text-xs text-muted-foreground">{label}</dt>
       <dd
         className={
@@ -257,9 +257,9 @@ export default function EcosystemViewPage() {
   const headerMeta = (
     <>
       <ToneTag className="h-6">
-        <span className="inline-flex items-center gap-1.5">
-          <LanguagesIcon aria-hidden="true" className="size-3.5" />
-          {resolvedLanguage}
+        <span className="flex min-w-0 items-center gap-1.5" title={resolvedLanguage}>
+          <LanguagesIcon aria-hidden="true" className="size-3.5 shrink-0" />
+          <span className="truncate">{resolvedLanguage}</span>
         </span>
       </ToneTag>
       {ecosystem.activeVersion > 0 ? (

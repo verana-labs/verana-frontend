@@ -86,7 +86,7 @@ export function ParticipantsByRole({
                 tickLine={false}
                 tickMargin={10}
                 axisLine={false}
-                width={96}
+                width={112}
                 tickFormatter={(value: string) => String(chartConfig[value]?.label ?? value)}
               />
               <XAxis dataKey="participants" type="number" hide />

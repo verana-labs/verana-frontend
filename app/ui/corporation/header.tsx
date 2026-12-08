@@ -118,7 +118,7 @@ export function CorporationHeader({
 
   return (
     <section className="overflow-hidden rounded-xl bg-card shadow-card">
-      <div className="relative isolate flex flex-col gap-5 bg-linear-to-br from-primary/10 via-card to-card p-5 sm:p-6 lg:flex-row lg:items-start lg:justify-between">
+      <div className="relative isolate flex flex-col gap-5 bg-linear-to-br from-primary/10 via-card to-card p-5 sm:p-6 2xl:flex-row 2xl:items-start 2xl:justify-between">
         <DotPattern
           width={16}
           height={16}
@@ -142,21 +142,30 @@ export function CorporationHeader({
               {enrichment?.countryCode ? (
                 <span aria-hidden="true">{countryCodeToFlag(enrichment.countryCode)}</span>
               ) : null}
-              <span className="min-w-0 break-all">{displayName ?? shortenMiddle(profile.did, 40)}</span>
+              {displayName ? (
+                <span className="min-w-0 break-words">{displayName}</span>
+              ) : (
+                <span className="min-w-0" title={profile.did}>
+                  <span className="sm:hidden">{shortenMiddle(profile.did, 24)}</span>
+                  <span className="hidden sm:inline">{shortenMiddle(profile.did, 40)}</span>
+                </span>
+              )}
               <TrustBadge state={trust} size="md" />
             </h1>
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-muted-foreground">
               {displayName ? (
-                <span className="min-w-0 font-mono break-all" title={profile.did}>
+                <span className="min-w-0 max-w-full truncate font-mono" title={profile.did}>
                   {profile.did}
                 </span>
               ) : null}
               <Badge variant="outline" className="border-transparent bg-tint-accent font-mono text-primary">
                 #{profile.id}
               </Badge>
-              <span className="inline-flex min-w-0 items-center gap-1 font-mono">
+              <span className="inline-flex min-w-0 max-w-full items-center gap-1 font-mono">
                 <WalletIcon aria-hidden="true" className="size-3.5 shrink-0" />
-                <span className="break-all">{profile.policyAddress}</span>
+                <span className="truncate" title={profile.policyAddress}>
+                  {profile.policyAddress}
+                </span>
                 <CopyValueButton value={profile.policyAddress} label={translate('corporation.page.address')} />
               </span>
             </div>
