@@ -54,6 +54,9 @@ function errorText(error: unknown, endpoint: string, account: string | undefined
 
 function causeText(reason: string | undefined, feePayer: FeePayer | null): string | null {
   if (!reason || !CAUSE_REASONS.has(reason)) return null
+  if (reason === 'INSUFFICIENT_FUNDS_AGENT' && !feePayer) {
+    return translate('participantcard.retry.cause.INSUFFICIENT_FUNDS_AGENT.noaccount')
+  }
   return translate(`participantcard.retry.cause.${reason}`, { account: feePayer?.vsOperator ?? '' })
 }
 
@@ -139,7 +142,7 @@ export function ParticipantFlowRetry({
   const [confirming, setConfirming] = useState(false)
   if (!retry.available || !retry.endpoint) return null
 
-  const { endpoint, phase, flow, target, error, feePayer } = retry
+  const { endpoint, phase, flow, target, error, feePayer, validator } = retry
   const busy = phase !== 'idle'
   const origin = originOf(endpoint)
   const failure = error ? errorText(error, endpoint, retry.account) : null
@@ -165,7 +168,13 @@ export function ParticipantFlowRetry({
 
       {!retry.connected && phase === 'idle' ? (
         <div className="mt-2 space-y-3">
-          <p className="text-xs text-muted-foreground">{translate('participantcard.retry.intro', { origin })}</p>
+          <p className="text-xs break-all text-muted-foreground">
+            {translate('participantcard.retry.intro', {
+              origin,
+              validator: validator?.id ?? '',
+              did: validator?.did ?? '',
+            })}
+          </p>
           <Button variant="outline" size="sm" onClick={() => void retry.connect()}>
             {translate('participantcard.retry.connect')}
           </Button>

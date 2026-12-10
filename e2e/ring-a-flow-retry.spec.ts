@@ -80,7 +80,7 @@ function agentJson(route: Route, body: unknown, status = 200, headers: Record<st
   })
 }
 
-async function installSchema(page: Page, adminService = true) {
+async function installSchema(page: Page, { adminService = true, operatorRecord = true } = {}) {
   await installCorporationStubs(page)
   await page.route(`**/v4/credential-schema/get/${SCHEMA_ID}`, (route) =>
     route.fulfill({
@@ -134,32 +134,35 @@ async function installSchema(page: Page, adminService = true) {
   await page.route('**/v4/delegation/vs-operator-authorizations*', (route) =>
     route.fulfill({
       json: {
-        authorizations: [
-          {
-            id: 35,
-            corporation_id: ECOSYSTEM_ID,
-            vs_operator: AGENT_ACCOUNT,
-            records: [
+        authorizations: operatorRecord
+          ? [
               {
-                participant_id: 901,
-                msg_types: ['/verana.pp.v1.MsgSetParticipantOPToValidated'],
-                with_feegrant: false,
+                id: 35,
+                corporation_id: ECOSYSTEM_ID,
+                vs_operator: AGENT_ACCOUNT,
+                records: [
+                  {
+                    participant_id: 901,
+                    msg_types: ['/verana.pp.v1.MsgSetParticipantOPToValidated'],
+                    with_feegrant: false,
+                  },
+                ],
               },
-            ],
-          },
-        ],
+            ]
+          : [],
       },
     })
   )
 }
 
 interface AgentOptions {
-  tokenStatus?: number
+  flowsStatus?: number
   cors?: boolean
+  dropValidate?: boolean
 }
 
 async function installAgent(page: Page, opts: AgentOptions = {}) {
-  const { tokenStatus = 201, cors = true } = opts
+  const { flowsStatus = 200, cors = true, dropValidate = false } = opts
   const state = { validated: false, polls: 0, bearer: [] as string[] }
   await page.route(`${ADMIN}/**`, async (route) => {
     const request = route.request()
@@ -176,9 +179,6 @@ async function installAgent(page: Page, opts: AgentOptions = {}) {
       return agentJson(route, { nonce: 'nonce-1', expiresAt: '2099-01-01T00:00:00.000Z', audience: ADMIN }, 201)
     }
     if (path === '/v2/auth/token') {
-      if (tokenStatus === 403) {
-        return agentJson(route, { error: { code: 'FORBIDDEN', message: 'account not allowed' } }, 403)
-      }
       const body = request.postDataJSON() as Record<string, unknown>
       if (body.account !== HARNESS_ADDRESS || body.nonce !== 'nonce-1' || !body.pubKey || !body.signature) {
         return agentJson(route, { error: { code: 'UNAUTHENTICATED', message: 'bad exchange' } }, 401)
@@ -187,9 +187,22 @@ async function installAgent(page: Page, opts: AgentOptions = {}) {
     }
     if (auth !== 'Bearer token-1')
       return agentJson(route, { error: { code: 'UNAUTHENTICATED', message: 'no token' } }, 401)
-    if (path === '/v2/vt/flows') return agentJson(route, { items: [flowRecord()], nextCursor: null })
+    if (path === '/v2/vt/flows') {
+      if (flowsStatus === 403) {
+        return agentJson(route, { error: { code: 'FORBIDDEN', message: 'account not allowed' } }, 403)
+      }
+      const flow = state.validated
+        ? flowRecord({
+            flowState: 'VALIDATION_TX_SUBMITTED',
+            pendingAction: 'CHAIN',
+            validation: { decidedAt: '2026-12-07T20:00:00.000Z', submission: 'AGENT', tx: { status: 'SUBMITTED' } },
+          })
+        : flowRecord()
+      return agentJson(route, { items: [flow], nextCursor: null })
+    }
     if (path === `/v2/vt/flows/${SESSION_ID}/validate`) {
       state.validated = true
+      if (dropValidate) return route.abort('failed')
       return agentJson(
         route,
         flowRecord({
@@ -267,7 +280,7 @@ test('the validator retries a failed agent transaction and rides out a 503 to su
 
 test('an account outside the agent allowlist is reported as a 403', async ({ page }) => {
   await installSchema(page)
-  await installAgent(page, { tokenStatus: 403 })
+  await installAgent(page, { flowsStatus: 403 })
   const panel = await openHolderCard(page)
 
   await panel.getByRole('button', { name: en['participantcard.retry.connect'] }).click({ timeout: 15_000 })
@@ -287,10 +300,28 @@ test('an agent that refuses cross-origin calls is reported as such', async ({ pa
 })
 
 test('a validator DID without a VsAgentAdminAPI service offers no retry', async ({ page }) => {
-  await installSchema(page, false)
+  await installSchema(page, { adminService: false })
   await installAgent(page)
   await openHolderCard(page)
 
   await expect(page.getByRole('heading', { name: 'Onboarding Process' })).toBeVisible({ timeout: 15_000 })
   await expect(page.getByTestId('participant-flow-retry')).toHaveCount(0)
+})
+
+test('a retry call that drops reads the flow again instead of offering Retry on a stale state', async ({ page }) => {
+  await installSchema(page, { operatorRecord: false })
+  await installAgent(page, { dropValidate: true })
+  const panel = await openHolderCard(page)
+
+  await expect(panel).toContainText('validator Participant #901 (did:web:retry-agent.example)', { timeout: 15_000 })
+  await panel.getByRole('button', { name: en['participantcard.retry.connect'] }).click()
+  await expect(panel).toContainText(en['participantcard.retry.cause.INSUFFICIENT_FUNDS_AGENT.noaccount'], {
+    timeout: 15_000,
+  })
+  await panel.getByRole('button', { name: en['participantcard.retry.action'] }).click()
+  await page.locator('[data-modal-action]').getByRole('button', { name: en['participantcard.retry.action'] }).click()
+
+  await expect(panel).toContainText('UNREACHABLE', { timeout: 15_000 })
+  await expect(panel).toContainText('VALIDATION_TX_SUBMITTED')
+  await expect(panel.getByRole('button', { name: en['participantcard.retry.action'] })).toHaveCount(0)
 })

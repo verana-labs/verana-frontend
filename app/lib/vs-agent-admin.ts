@@ -153,7 +153,7 @@ async function agentRequest<T>(
   } catch (error) {
     if (controller.signal.aborted) throw new AgentAdminError('TIMEOUT', `No answer from ${base}`)
     // A CORS refusal and a network failure both surface as the same TypeError; an opaque no-cors probe tells them apart.
-    if (await reachableWithoutCors(url)) {
+    if (!init.token && (await reachableWithoutCors(url))) {
       throw new AgentAdminError('CORS_BLOCKED', `${new URL(base).origin} does not allow cross-origin calls`)
     }
     throw new AgentAdminError('UNREACHABLE', error instanceof Error ? error.message : String(error))

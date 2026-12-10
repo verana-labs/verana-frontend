@@ -117,20 +117,25 @@ export function useFlowRetry({ participant, enabled, viewerCorporationId, onFlow
     [stillIn]
   )
 
+  const readFlow = useCallback(async () => {
+    if (!endpoint || !account) return null
+    return pickFlow(await listValidatorFlows(endpoint, account, applicantId), role)
+  }, [endpoint, account, applicantId, role])
+
   const loadFlows = useCallback(async () => {
     if (!endpoint || !account) return
     const from = scope
     setPhase('loading')
     setError(null)
     try {
-      const flows = await listValidatorFlows(endpoint, account, applicantId)
-      if (stillIn(from)) setFlow(pickFlow(flows, role))
+      const next = await readFlow()
+      if (stillIn(from)) setFlow(next)
     } catch (cause) {
       fail(cause, from)
     } finally {
       if (stillIn(from)) setPhase('idle')
     }
-  }, [endpoint, account, applicantId, role, scope, stillIn, fail])
+  }, [endpoint, account, scope, readFlow, stillIn, fail])
 
   useEffect(() => {
     if (!endpoint || !account || !cachedSession(endpoint, account)) return
@@ -223,13 +228,17 @@ export function useFlowRetry({ participant, enabled, viewerCorporationId, onFlow
       await poll(result)
     } catch (cause) {
       fail(cause, from)
+      if (cause instanceof AgentAdminError && cause.status === 401) return
+      const next = await readFlow().catch(() => undefined)
+      if (next !== undefined && stillIn(from)) setFlow(next)
     } finally {
       if (stillIn(from)) setPhase('idle')
     }
-  }, [endpoint, account, flow, role, scope, stillIn, poll, fail])
+  }, [endpoint, account, flow, role, scope, stillIn, poll, fail, readFlow])
 
   return {
     available: endpoint !== null,
+    validator: ownsValidator ? { id: validator.id, did: validator.did } : null,
     endpoint,
     account,
     phase,

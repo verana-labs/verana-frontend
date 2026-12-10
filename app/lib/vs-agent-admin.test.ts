@@ -245,6 +245,17 @@ describe('agent errors', () => {
     await expect(openAgentSession(BASE, ACCOUNT, signer())).rejects.toMatchObject({ code: 'UNREACHABLE' })
   })
 
+  it('reports a dropped call as UNREACHABLE once a session is held, without probing for CORS', async () => {
+    mockFetch(authHandler())
+    await openAgentSession(BASE, ACCOUNT, signer())
+    mockFetch((call) => {
+      if (call.mode === 'no-cors') return new Response(null, { status: 200 })
+      throw new TypeError('Failed to fetch')
+    })
+    await expect(validateFlow(BASE, ACCOUNT, SESSION_ID)).rejects.toMatchObject({ code: 'UNREACHABLE' })
+    expect(calls.some((call) => call.mode === 'no-cors')).toBe(false)
+  })
+
   it('rejects a malformed flow record', async () => {
     mockFetch(authHandler(() => json({ items: [rawFlow({ pendingAction: 'SOMEONE' })], nextCursor: null })))
     await openAgentSession(BASE, ACCOUNT, signer())
