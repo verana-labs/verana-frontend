@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.25.0](https://github.com/verana-labs/verana-frontend/compare/v0.24.0...v0.25.0) (2026-12-11)
+
+
+### Features
+
+* [Participants] retry a failed agent transaction from the participant card ([#616](https://github.com/verana-labs/verana-frontend/issues/616)) ([6f54c24](https://github.com/verana-labs/verana-frontend/commit/6f54c2462915a72b45f91a1c0d94037a3094c01a))
+
+
+### Bug Fixes
+
+* [UI] make every page clean on mobile and tablet ([#613](https://github.com/verana-labs/verana-frontend/issues/613)) ([dc8d23c](https://github.com/verana-labs/verana-frontend/commit/dc8d23cde44dcc5f407589e308149320d337d76e))
+
 ## [0.24.0](https://github.com/verana-labs/verana-frontend/compare/v0.23.2...v0.24.0) (2026-11-27)
 
 
